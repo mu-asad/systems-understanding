@@ -122,21 +122,23 @@ function btn(p,text,fn,cls="link",pressed){
 function badge(p,status){if(status)el(p,"span",types[status],"badge "+status)}
 const listing=$("list"),context=$("context"),detail=$("detail");
 const modes=[...(journeys.length?["Journey"]:[]),...(Object.keys(repos).length?["Repositories"]:[]),"Catalog",...(fields.length?["Fields"]:[]),...(questions.length?["Questions"]:[])];
-let mode,focus,pathNo,fieldNo,zoom;
+let mode,focus,pathNo,fieldNo,zoom,questionNo;
 const onPath=(j,id)=>j.steps.some(k=>[k,paths[k].from,paths[k].to].includes(id));
-function move(id=focus,view=mode,j=pathNo,f=fieldNo,z=zoom){
+function move(id=focus,view=mode,j=pathNo,f=fieldNo,z=zoom,q=questionNo){
   if(view==="Journey"&&id!==focus&&!onPath(journeys[j],id)){
     const other=journeys.findIndex(path=>onPath(path,id));
     if(other!==-1){j=other;z="detail"}
   }
-  const key=[view,j,f,z,id].join("/");
+  const route=[view,j,f,z,id];
+  if(view==="Questions"&&questions[q]?.target===id)route.push(q);
+  const key=route.join("/");
   if(location.hash.slice(1)!==key)location.hash=key;
 }
 function link(p,id,text=label(id)){
   return btn(p,text,()=>move(id,known(repos,id)?"Repositories":mode));
 }
-function item(p,id,text=label(id),sub="",fn=()=>move(id)){
-  const b=btn(p,null,fn,"item",id===focus);
+function item(p,id,text=label(id),sub="",fn=()=>move(id),selected=id===focus){
+  const b=btn(p,null,fn,"item",selected);
   const t=el(b,"span",text);if(sub)el(t,"small",sub);
 }
 function question(p,q,includeTarget){
@@ -196,7 +198,7 @@ function journey(){
   for(const e of steps){
     if(group&&visible(e.from)===visible(e.to))continue;
     const uncertain=["inferred","described","conflict"].includes(e.status);
-    const text=e.verb+(["conflict","inferred"].includes(e.status)?" · "+types[e.status]:"");
+    const text=e.verb+(uncertain?" · "+e.status:"");
     btn(listing,text,()=>move(e.id),"edge"+(uncertain?" uncertain":""),focus===e.id);
     drawNode(visible(e.to),group);
   }
@@ -218,7 +220,9 @@ function drawList(){
     choose(fields,fieldNo,"Field",i=>move(edges.find(e=>e.fields.includes(fields[i])).id,mode,pathNo,i));
     el(context,"p","Handoffs tagged with this field. A match alone does not establish a continuous path.");
     for(const e of edges)if(e.fields.includes(fields[fieldNo]))item(listing,e.id,e.verb,label(e.from)+" → "+label(e.to));
-  }else for(const q of questions)item(listing,q.target,q.ask,label(q.target));
+  }else questions.forEach((q,i)=>{
+    item(listing,q.target,q.ask,label(q.target),()=>move(q.target,mode,pathNo,fieldNo,zoom,i),i===questionNo);
+  });
 }
 function connections(ids){
   for(const [heading,test] of [
@@ -254,7 +258,9 @@ function describe(){
   el(detail,"p",r.summary||r.detail,"lead");
   if(isRepo)el(detail,"small",r.revision||"Revision unknown");
   refs(detail,r);
-  for(const q of questions)if(q.target===focus)question(detail,q,false);
+  questions.forEach((q,i)=>{
+    if(q.target===focus&&(mode!=="Questions"||i===questionNo))question(detail,q,false);
+  });
   if(r.fields?.length){
     el(detail,"h3","Fields and keys");
     const tags=el(detail,"div",null,"row");
@@ -292,12 +298,13 @@ function describe(){
   }
 }
 function render(){
-  const [m,j,f,z,id]=location.hash.slice(1).split("/");
+  const [m,j,f,z,id,q]=location.hash.slice(1).split("/");
   mode=modes.includes(m)?m:modes[0];
   pathNo=Number.isInteger(+j)&&journeys[+j]?+j:0;
   fieldNo=Number.isInteger(+f)&&fields[+f]?+f:0;
   zoom=z==="overview"?"overview":"detail";
   focus=[nodes,repos,paths].some(o=>known(o,id))&&id?id:data.start;
+  questionNo=Number.isInteger(+q)&&questions[+q]?.target===focus?+q:questions.findIndex(x=>x.target===focus);
   $("nav").replaceChildren();
   for(const name of modes){
     btn($("nav"),name,()=>{
@@ -321,10 +328,10 @@ document.title=data.title;
 for(const k of ["scope","title","question"])$(k).textContent=data[k];
 $("foot").textContent=data.scope;
 window.addEventListener("hashchange",()=>{
-  const previous=focus,previousMode=mode;
+  const previous=focus,previousMode=mode,previousQuestion=questionNo;
   render();
   if(!matchMedia("(max-width:760px)").matches)window.scrollTo(0,0);
-  else if(previousMode===mode&&previous!==focus)detail.scrollIntoView({block:"start"});
+  else if(previousMode===mode&&(previous!==focus||previousQuestion!==questionNo))detail.scrollIntoView({block:"start"});
   else $("nav").scrollIntoView({block:"start"});
 });
 render();

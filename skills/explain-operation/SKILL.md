@@ -1,6 +1,6 @@
 ---
 name: explain-operation
-description: Explain what a specific API endpoint, message handler, job, ETL step or report measure does in an existing system. Use for an operation walkthrough with branch behavior, field changes, side effects, tests and source evidence.
+description: Explain what a specific API endpoint, message handler, job, pipeline step or report calculation does in an existing system. Use for an operation walkthrough with branch behavior, field changes, side effects, tests and source evidence.
 ---
 
 # Explain an operation
@@ -9,11 +9,11 @@ Answer the developer's question in one sentence first. State who invokes the ope
 
 ## Pin down the entry
 
-Match the requested operation to its registration and implementation in the specified revision. Disambiguate by caller, version, profile, payload or trigger. Preserve alternatives if still unclear.
+Match the requested operation to its registration and implementation in the specified revision. Disambiguate by caller, version, profile, payload or trigger. Preserve alternatives if still unclear. For framework-specific routing, execution or tests, consult the relevant sections of the [stack appendix](references/stack-checks.md).
 
-- **HTTP** — compose method, base path, version, route parameters and proxy rewrites. Check Spring controller or JAX-RS annotations and injected implementation, Python router mounts and dependencies, or JS/TS router composition and middleware. Compare the effective route with the actual client request and response handling.
+- **HTTP** — compose method, base path, version, route parameters and proxy rewrites. Follow handler registration and middleware. Compare the effective route with the actual client request and response handling.
 - **Event or job** — identify binding, filter, envelope and key, or schedule, launch command and arguments. Resolve configuration indirection where possible. Separate the action that starts work from the code that performs it.
-- **ETL or report** — identify the input grain, join keys, selection window, aggregation, output grain and refresh conditions. For a displayed number, work backward through the measure, filter context and model relationships to the closest supported input.
+- **Pipeline or report** — identify which records enter, how they combine, which are omitted and when the result refreshes. Work backward from a displayed value to the closest supported input.
 
 ## Follow the behavior
 
@@ -21,7 +21,7 @@ Trace the normal path and a materially different outcome. Start at input decodin
 
 - Capture each consequential field as input → rule and condition → output. Track identifiers separately across data representations. Check aliases, missing versus null values, unit conversions, redaction and discarded information.
 - Distinguish an accepted request from each downstream effect. Verify the trigger and completion condition of every asynchronous step independently. Consider partial failures, duplicates and retries where the code supports them.
-- Locate the assertions that exercise the important rule or branch. Follow Cucumber steps to their implementation. Distinguish a mocked call from an integration assertion and a test read from a test run. Where evidence runs out, state the most discriminating example to test.
+- Locate the assertions that exercise the important rule or branch. Distinguish a mocked call from an integration assertion and a test read from a test run. Where evidence runs out, state the most discriminating case to test.
 
 ## Return an operation walkthrough
 

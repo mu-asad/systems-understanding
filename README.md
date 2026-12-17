@@ -6,7 +6,10 @@ Use a coding assistant to turn existing repositories into a guide a developer ca
 
 ## Run a study
 
-Give your assistant read access to this kit and the repositories in scope. Choose a separate, private location for the findings. Keep this kit's directories together so the relative links work. No installation, model provider, agent framework or automatic skill discovery is required.
+Give your assistant read access to the repositories in scope. Choose a separate, private location for the findings. The workflow works with any assistant that can read the material and follow Markdown instructions.
+
+- **Standalone skill** — copy the chosen folder under [skills](skills/), including any `references/` subdirectory. Open its `SKILL.md` directly or use your assistant's skill discovery mechanism. The standalone coordinator produces a linked Markdown guide.
+- **Full kit** — keep the repository together for the role briefs, shared graph format, validation and interactive explorer. Start with the following request.
 
 > Read WORKFLOW.md and follow the build-system-guide skill. Inspect the repositories I specify, read-only. Explain the purpose and boundaries of each, how they connect and what the important operations do. Trace the business process I choose, including field changes, decisions, alternate outcomes and tests. Check both sides of each connection. Ask focused questions where evidence runs out. Write the shared map and generated guide to the private output directory I specify. State what you inspected and what remains unverified.
 
@@ -27,12 +30,24 @@ The [repository reader](agents/repository-reader.md) inventories each codebase. 
 
 ## Generate and explore the guide
 
-The assistant reads source and writes a JSON graph following [FORMAT.md](FORMAT.md). The optional Python tools validate that graph and render it. They use the Python 3.10+ standard library, require no credentials and make no network calls. Run from the kit root with the paths appropriate to your study. The output directory must be new.
+The assistant reads source and writes a JSON graph following [FORMAT.md](FORMAT.md). The Python tools validate and render that graph offline. They use Python 3.10+ with no third-party packages. Optional checks against a pinned commit additionally require local Git. Run from the kit root with the paths appropriate to your study. Choose a new output directory for the first build.
 
 ```sh
 python3 tools/build.py /path/to/private/map.json --check
 python3 tools/build.py /path/to/private/map.json --out /path/to/private/guide
 ```
+
+### Check source locations
+
+Add `--sources REPO_ID=/path/to/checkout` to either command. Use the repository ID from the map and repeat the flag for each available root. The checker reports coverage and names any repositories with unchecked code references. Without the flag, validation checks only the map.
+
+For every mapped root, the checker verifies regular files and inclusive line ranges. It rejects symbolic links in citation paths. A 40-character hexadecimal revision also requires the checkout root, matching Git HEAD and tracked file bytes identical to the pinned version. Line-ending conversion can cause a mismatch. Other snapshot identifiers support location checks with the revision marked unverified. Review the cited symbols and interpretations yourself.
+
+### Rebuild safely
+
+Use `--out /path/to/private/guide --replace` to refresh a previously generated guide. The tool stages new files and checks the existing directory against its hidden `.systems-understanding.json` inventory. It refuses to replace an unmarked guide, edited or missing files, extra entries or symbolic links. Use a new path for older guides or folders containing notes. Keep the input map outside the output folder and let only one process write a guide at a time.
+
+### Navigate the output
 
 Open the generated **index.html** locally. Switch between an overview and a detailed path. Select a step or handoff to inspect its behavior, source references, downstream connections and questions. Use the repository, catalog and field views to enter the same graph from another direction. Browser history preserves your route through the guide. Views appear when the map contains relevant information.
 
@@ -44,4 +59,8 @@ The validator checks record structure, reference IDs, citation coverage, contain
 
 The explorer embeds the entire supplied map. Treat it and the generated Markdown as having the same sensitivity as the map. Keep study data and generated output outside this repository. Only publish findings after reviewing the audience and authorization.
 
-Run the tool tests with `python3 -B -m unittest discover -s tests -v`.
+## Development
+
+Run `python3 -B -m unittest discover -s tests -v`. [CI](.github/workflows/tests.yml) runs the suite on pushes and pull requests.
+
+Released under the [MIT License](LICENSE).

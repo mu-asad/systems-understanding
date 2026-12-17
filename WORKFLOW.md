@@ -33,14 +33,14 @@ Record an answer as dated human evidence. Attach the new claim with its own stat
 
 ## 5. Build and review
 
-Save the map outside the generated directory. In a private output directory, replace the paths below with your chosen paths.
+Save the map outside the generated directory. Replace the paths below with your chosen private locations. When local sources are available, add `--sources REPO_ID=/path/to/checkout` for each repository to both commands. Report the checked and unchecked locations. For remote-only sources, inspect the pinned references directly.
 
 ```sh
 python3 tools/build.py work/map.json --check
 python3 tools/build.py work/map.json --out work/guide
 ```
 
-Review the generated index, a repository guide and a deep operation wherever available. Follow a mapped path in both directions, including a changed field and alternate outcome when present. Give the evidence reviewer the original inputs. Correct the map and rebuild in a fresh directory. Report unresolved limitations alongside the paths to the outputs. Without script execution, deliver the map and a readable walkthrough directly and mark rendering as pending.
+Review the generated index, a repository guide and a deep operation wherever available. Follow a mapped path in both directions, including a changed field and alternate outcome when present. Give the evidence reviewer the original inputs. Correct the map and rebuild in a fresh directory, or use [guarded replacement](README.md#rebuild-safely) for disposable, unmodified output. Report unresolved limitations alongside the paths to the outputs. Without script execution, deliver the map and a readable walkthrough directly and mark rendering as pending.
 
 ## 6. Refresh after changes
 

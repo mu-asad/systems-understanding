@@ -18,7 +18,9 @@ One UTF-8 JSON object per scoped study. This is the handoff between the assistan
 
 ## Evidence rules
 
-Every `refs` array must identify at least one evidence record. Cover each repository assigned to a source-based claim with its own code citation. A human account and a separate runtime observation can coexist as two facts.
+Every `refs` array must identify at least one evidence record. Cover each repository assigned to a source-based claim with its own code citation. Facts inherit their node's repository list. If a rule applies to a single repository within a shared component, put it on an operation or step scoped to that repository. A human account and a separate runtime observation can coexist as two facts.
+
+Always include the repository's `revision` key. A null revision can support a description, but code evidence requires a revision. Use [local citation checks](README.md#check-source-locations) where possible. A valid file and line range still require a reviewer to confirm the symbol and claim.
 
 | Status | Requirement |
 |---|---|

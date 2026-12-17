@@ -78,6 +78,32 @@ class SystemGuideTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(self.data)
 
+    def test_missing_revision_names_repository(self):
+        del self.data["repos"]["r1"]["revision"]
+        with self.assertRaisesRegex(ValueError, r"repos\.r1\.revision is required"):
+            validate(self.data)
+
+    def test_fact_requires_node_repository_evidence(self):
+        node = self.data["nodes"]["n0"]
+        fact = {"label": "F", "text": "T", "status": "source", "refs": ["s1"]}
+        node["facts"] = [fact]
+        with self.assertRaisesRegex(ValueError, r"n0\.facts\[0\] needs code"):
+            validate(self.data)
+        fact["refs"] = ["s0"]
+        validate(self.data)
+        node.update(repos=["r0", "r1"], refs=["s0", "s1"])
+        with self.assertRaisesRegex(ValueError, r"n0\.facts\[0\] needs code"):
+            validate(self.data)
+        fact.update(status="matched", refs=["s0", "s1"])
+        validate(self.data)
+
+    def test_check_cannot_replace(self):
+        with TemporaryDirectory() as folder:
+            source = Path(folder) / "map.json"
+            source.write_text(json.dumps(self.data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "--replace requires --out"):
+                build(source, replace=True)
+
     def test_journey_continuity_and_callback(self):
         self.data["journeys"][0]["steps"] = ["e0", "e0"]
         with self.assertRaises(ValueError):

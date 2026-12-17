@@ -11,18 +11,18 @@ Start with the business outcome and the repository's part in it. Treat the reque
 
 - Compare build modules, packages and entry points with manifests, images and workflow jobs. Follow the path from a build target to its image and launch command. Separate components **implemented here**, **configured or launched here**, and **consumed here**. A deployment can reference a build defined in another repository.
 - Group code by responsibility. Include libraries, generators and shared schemas when they explain behavior. For each component, identify what starts it, what it decides, which data it reads or changes and how another component observes the outcome. Cite a representative implementation alongside any documentation.
-- Inventory in-scope entry points by concrete trigger. Include HTTP routes, queue bindings, schedules, CLI commands, UI actions, ETL jobs and report definitions when present. Distinguish a declared endpoint, a registered handler and a caller. Group repetitive families and state which operations were actually traced.
+- Inventory in-scope entry points by concrete trigger. Include HTTP routes, queue bindings, schedules, CLI commands, UI actions, data pipelines and report definitions when present. Distinguish a declared endpoint, a registered handler and a caller. Group repetitive families and state which operations were actually traced.
 
 ## Resolve the local side of each connection
 
-Use only applicable evidence.
+Use only applicable evidence. For framework or build conventions, consult the relevant sections of the [stack appendix](references/stack-checks.md).
 
 | Area | Checks |
 |---|---|
-| Deployment | Trace GitHub Actions inputs and reusable workflows, deployment templates, environment overrides, image references and arguments. Preserve unresolved configuration names and conditions. Separate a deployment definition from a running instance. |
-| Services and clients | Check Spring component scans and active profiles, Python app factories and router registration, JS/TS imports, generated clients, gateway prefixes and interceptors. A dependency declaration alone is weak evidence of use. |
-| Messaging and data | Follow producers to the send call and consumers from their binding. Identify the channel, schema version, key, table, file or other contract. Compare ORM and SQL usage with active Liquibase changesets. Distinguish schema definition, writer and reader. |
-| Reporting | Match ETL sources, joins, row grain and outputs with model relationships, calculated measures and report filters. Stop at the last evidenced boundary if downstream definitions are unavailable. |
+| Deployment | Trace build inputs, environment overrides, deployment definitions and launch arguments. Preserve unresolved configuration names and conditions. Separate a deployment definition from a running instance. |
+| Services and clients | Check component discovery, routing, environment-specific registration and client configuration. A dependency declaration alone is weak evidence of use. |
+| Messaging and data | Follow producers to the send call and consumers from their binding. Identify the channel, schema version, key, table, file or other contract. Distinguish schema definition, writer and reader. |
+| Reporting | Match each report to the data it reads. Identify what a row represents and which transformations affect it. Stop at the last evidenced boundary if downstream definitions are unavailable. |
 
 ## Hand off the guide
 
