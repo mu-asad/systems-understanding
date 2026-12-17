@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>System explorer</title>
+<style>
+:root{color-scheme:light;--paper:#f4f6f7;--panel:#fff;--text:#192b37;--muted:#526573;--line:#dde4e8;--track:#9dafb9;--teal:#006b60;--tint:#e2f4ef;--amber:#945009;--cream:#fff2d9;--blue:#295db0;--sky:#eaf2ff;--focus:#7357de}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#11191e;--panel:#19242b;--text:#e8f1f6;--muted:#a7bac5;--line:#32444f;--track:#68808c;--teal:#80dfca;--tint:#123c38;--amber:#f7c26a;--cream:#412f1c;--blue:#9ec4ff;--sky:#1b365a;--focus:#cfb7ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--text);font:15px/1.52 system-ui,sans-serif;overflow-wrap:anywhere}
+main{max-width:1230px;padding:28px 4vw 52px;margin:auto}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(23px,3.5vw,34px);line-height:1.22;letter-spacing:-.035em;margin:16px 0 6px}
+h2{font-size:24px;letter-spacing:-.03em;line-height:1.24;margin:8px 0}
+h3,summary{font-size:15px;font-weight:650}
+h3{margin:22px 0 7px}
+small,.muted,.meta{color:var(--muted);font-size:13px}
+.caps{text-transform:uppercase;font-size:11px;font-weight:750;letter-spacing:.11em;color:var(--muted)}
+.brand,.row,.actions,.crumb{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.brand{color:var(--teal)}
+.brand svg{width:30px;height:30px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top details{max-width:52%;font-size:13px}
+.top summary{color:var(--muted);font-size:13px}
+button,select{font:inherit;color:inherit;background:transparent;border:0;text-align:left;cursor:pointer;padding:0;overflow-wrap:anywhere}
+button:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button:hover,a:hover,summary:hover{color:var(--teal);text-decoration:underline}
+a{color:var(--blue);text-underline-offset:2px}
+summary{cursor:pointer}
+nav{display:flex;gap:5px;flex-wrap:wrap;margin:20px 0 13px}
+nav button,.choice button{padding:7px 13px;font-size:14px;font-weight:600;border-radius:7px}
+nav button[aria-pressed=true]{background:var(--text);color:var(--paper)}
+.layout{display:grid;grid-template-columns:minmax(285px, .85fr) minmax(0,1.38fr);gap:16px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:15px;min-width:0}
+aside{padding:17px}
+article{padding:22px 26px}
+.choice{display:flex;flex-wrap:wrap;gap:3px;margin-top:12px;padding:3px;border-radius:9px;background:var(--paper)}
+.choice button{font-size:12px;flex:1;text-align:center;padding:5px 6px}
+.choice button[aria-pressed=true]{background:var(--panel);box-shadow:0 1px 4px #0001;color:var(--teal)}
+select{border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:600;width:100%;padding:10px 7px;border-radius:8px}
+#context{margin-bottom:15px}
+#context p{font-size:13px;margin-top:9px;color:var(--muted)}
+.node,.item{width:100%;border-radius:9px;display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--line);font-size:14px;font-weight:620;line-height:1.35}
+.node .letter{border-radius:8px;background:var(--paper);height:30px;width:30px;display:grid;place-items:center;color:var(--muted);flex-shrink:0}
+.letter svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.node small,.item small{display:block;font-size:12px;font-weight:450;margin-top:3px}
+.node:after,.item:after{content:"›";margin-left:auto;font-size:18px;color:var(--muted)}
+.node[aria-pressed=true],.item[aria-pressed=true]{background:var(--tint);border-color:var(--teal);color:var(--teal);box-shadow:inset 3px 0 var(--teal)}
+.node[aria-pressed=true] .letter{color:var(--teal);background:var(--panel)}
+.edge{position:relative;padding:7px 0 7px 55px;min-height:37px;color:var(--muted);font-size:12px;width:100%;display:block}
+.edge:before{content:"";position:absolute;left:27px;top:0;bottom:6px;border-left:1.5px solid var(--track)}
+.edge:after{content:"";position:absolute;left:24px;bottom:6px;width:6px;height:6px;border:solid var(--track);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.edge.uncertain:before{border-left-style:dashed}
+.edge[aria-pressed=true]{font-weight:700;color:var(--teal);text-decoration:underline}
+.item{margin:6px 0}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:20px;gap:7px}
+.link{color:var(--teal);font-weight:550}
+.badge{display:inline-block;border-radius:6px;background:var(--tint);color:var(--teal);padding:3px 8px;font-size:11px;font-weight:700}
+.described{background:var(--sky);color:var(--blue)}
+.inferred,.conflict,.warn{color:var(--amber);background:var(--cream)}
+.warn{padding:14px 16px;border-radius:10px;margin:16px 0 0;font-size:14px}
+.warn p{margin:3px 0 0;font-size:13px}
+.lead{font-size:16px}
+.fact{border-top:1px solid var(--line);padding:13px 0}
+.fact p{margin:5px 0 2px;font-size:14px}
+.evidence{margin-top:9px;font-size:13px;color:var(--muted)}
+.evidence summary{font-size:12px;color:var(--muted);font-weight:500}
+.source{border-left:2px solid var(--track);margin-top:9px;padding-left:10px}
+.source div{margin-top:3px;font:12px/1.5 ui-monospace,monospace}
+.tag{border:1px solid var(--line);color:var(--blue);background:var(--sky);border-radius:6px;padding:5px 8px;font:13px ui-monospace,monospace}
+footer{font-size:12px;color:var(--muted);margin-top:15px}
+@media(min-width:761px){aside{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto;scrollbar-width:thin}}
+@media(max-width:760px){main{padding:17px 12px}.layout{grid-template-columns:minmax(0,1fr)}article,aside{padding:15px}#list{max-height:300px;overflow:auto;padding:3px}nav{gap:0}nav button{padding:8px;font-size:13px}.top{align-items:start;flex-wrap:wrap}.top details{max-width:100%}.crumb{margin-bottom:14px}.node,.item,.edge{min-height:44px}.brand{font-size:10px}}
+</style>
+<main>
+  <header>
+    <div class="top">
+      <div class="brand caps"><svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="10" height="10" rx="3"/><rect x="20" y="19" width="10" height="10" rx="3"/><path d="M12 8h8q5 0 5 5v6M7 13v6q0 5 5 5h8"/><circle cx="25" cy="8" r="3" fill="currentColor"/></svg>Systems understanding</div>
+      <details><summary>Scope &amp; limitations</summary><p id="scope"></p></details>
+    </div>
+    <h1 id="title"></h1><p id="question"></p>
+  </header>
+  <nav aria-label="Explore by" id="nav"></nav>
+  <div class="layout">
+    <aside class="panel" aria-label="Map"><div id="context"></div><div id="list"></div></aside>
+    <article class="panel" id="detail" aria-live="polite" aria-label="Selection"></article>
+  </div>
+  <footer id="foot"></footer>
+</main>
+<script type="application/json" id="map">@@MAP@@</script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const data = JSON.parse($("map").textContent);
+const {nodes, repos, evidence, journeys, questions, edges} = data;
+const paths = Object.fromEntries(edges.map(e => [e.id,e]));
+const fields = [...new Set(edges.flatMap(e=>e.fields))].sort();
+const entries = Object.entries(nodes);
+const known = (obj,id) => Object.hasOwn(obj,id);
+const label = id => known(nodes,id) ? nodes[id].label : known(repos,id) ? repos[id].label : paths[id].verb;
+const owner = node => node.repos.map(id=>repos[id].label).join(" + ");
+const types = {source:"Source code",matched:"Static match",inferred:"Inferred",described:"As described",conflict:"Conflicting evidence",observed:"Runtime observation"};
+const icons = {
+  job:"M5 4h14v16H5z M10 8l5 4-5 4z",component:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
+  operation:"M8 6l-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18",entity:"M12 2l9 5v10l-9 5-9-5V7z M3 7l9 5 9-5 M12 12v10",
+  step:"M4 6h16v12H4z M8 10h8 M8 14h5",report:"M3 3v18h18 M8 16v-4 M13 16V5 M18 16V9",
+  queue:"M2 5h20 M2 19h20 M3 9h4v6H3z M10 9h4v6h-4z M17 9h4v6h-4z",
+  store:"M4 6a8 3 0 1 0 16 0a8 3 0 1 0-16 0v12a8 3 0 0 0 16 0V6 M4 12a8 3 0 0 0 16 0"
+};
+function el(p,tag,text,cls){
+  const n=document.createElement(tag);
+  if(text!=null)n.textContent=text;
+  if(cls)n.className=cls;
+  p.append(n);return n;
+}
+function btn(p,text,fn,cls="link",pressed){
+  const b=el(p,"button",text,cls);b.type="button";b.onclick=fn;
+  if(pressed!==undefined)b.setAttribute("aria-pressed",String(pressed));
+  return b;
+}
+function badge(p,status){if(status)el(p,"span",types[status],"badge "+status)}
+const listing=$("list"),context=$("context"),detail=$("detail");
+const modes=[...(journeys.length?["Journey"]:[]),...(Object.keys(repos).length?["Repositories"]:[]),"Catalog",...(fields.length?["Fields"]:[]),...(questions.length?["Questions"]:[])];
+let mode,focus,pathNo,fieldNo,zoom;
+const onPath=(j,id)=>j.steps.some(k=>[k,paths[k].from,paths[k].to].includes(id));
+function move(id=focus,view=mode,j=pathNo,f=fieldNo,z=zoom){
+  if(view==="Journey"&&id!==focus&&!onPath(journeys[j],id)){
+    const other=journeys.findIndex(path=>onPath(path,id));
+    if(other!==-1){j=other;z="detail"}
+  }
+  const key=[view,j,f,z,id].join("/");
+  if(location.hash.slice(1)!==key)location.hash=key;
+}
+function link(p,id,text=label(id)){
+  return btn(p,text,()=>move(id,known(repos,id)?"Repositories":mode));
+}
+function item(p,id,text=label(id),sub="",fn=()=>move(id)){
+  const b=btn(p,null,fn,"item",id===focus);
+  const t=el(b,"span",text);if(sub)el(t,"small",sub);
+}
+function question(p,q,includeTarget){
+  const box=el(p,"div",null,"warn");
+  if(includeTarget)link(box,q.target);
+  el(box,"div",q.ask).style.fontWeight="620";
+  el(box,"p",q.check);
+}
+function refs(p,r){
+  const d=el(p,"details",null,"evidence");
+  el(d,"summary","Evidence ("+r.refs.length+")");
+  for(const key of r.refs){
+    const ev=evidence[key],box=el(d,"div",null,"source");
+    if(ev.kind!=="code"){
+      el(box,"strong",ev.label+" · "+ev.kind);el(box,"p",ev.note);continue;
+    }
+    const repo=repos[ev.repo];
+    el(box,"strong",ev.symbol+" · "+repo.label);
+    const row=el(box,"div"), text=ev.path+":"+ev.lines;
+    if(repo.url){
+      const a=el(row,"a",text);
+      a.href=repo.url+"/blob/"+repo.revision+"/"+ev.path.split("/").map(encodeURIComponent).join("/")+"#L"+ev.lines.replace("-","-L");
+      a.target="_blank";a.rel="noopener noreferrer";
+    }else row.textContent=text;
+    el(box,"div",repo.revision);
+  }
+}
+function topOf(id){while(nodes[id].parent)id=nodes[id].parent;return id}
+function drawNode(id,group=false){
+  const n=nodes[id],b=btn(listing,null,()=>move(id,mode,pathNo,fieldNo,group?"detail":zoom),"node",id===focus||(group&&known(nodes,focus)&&topOf(focus)===id));
+  const icon=el(b,"span",null,"letter");
+  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");
+  svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");path.setAttribute("d",icons[n.kind]);svg.append(path);icon.append(svg);
+  const text=el(b,"span",n.label);
+  el(text,"small",group?"Explore "+n.kind:n.kind+(owner(n)?" · "+owner(n):""));
+}
+function choose(labels,index,name,change){
+  const select=el(context,"select");select.setAttribute("aria-label",name);
+  labels.forEach(t=>el(select,"option",t));select.selectedIndex=index;
+  select.onchange=()=>change(select.selectedIndex);
+}
+function journey(){
+  const j=journeys[pathNo], steps=j.steps.map(k=>paths[k]);
+  choose(journeys.map(x=>x.label),pathNo,"Journey",i=>{
+    const ids=journeys[i].steps.flatMap(k=>[k,paths[k].from,paths[k].to]);
+    move(ids.includes(focus)?focus:ids[1],mode,i);
+  });
+  el(context,"p",j.summary);
+  const canZoom=steps.some(e=>nodes[e.from].parent||nodes[e.to].parent);
+  if(canZoom){
+    const buttons=el(context,"div",null,"choice");
+    btn(buttons,"Overview",()=>move(focus,mode,pathNo,fieldNo,"overview"),"",zoom==="overview");
+    btn(buttons,"Detailed path",()=>move(focus,mode,pathNo,fieldNo,"detail"),"",zoom==="detail");
+  }
+  const group=canZoom&&zoom==="overview", visible=id=>group?topOf(id):id;
+  drawNode(visible(steps[0].from),group);
+  for(const e of steps){
+    if(group&&visible(e.from)===visible(e.to))continue;
+    const uncertain=["inferred","described","conflict"].includes(e.status);
+    const text=e.verb+(["conflict","inferred"].includes(e.status)?" · "+types[e.status]:"");
+    btn(listing,text,()=>move(e.id),"edge"+(uncertain?" uncertain":""),focus===e.id);
+    drawNode(visible(e.to),group);
+  }
+}
+function drawList(){
+  listing.replaceChildren();context.replaceChildren();
+  if(mode==="Journey")return journey();
+  if(mode==="Repositories"){
+    for(const [k,r] of Object.entries(repos))item(listing,k,r.label,r.revision?.slice(0,12)||"No revision supplied");
+    const other=entries.filter(([,n])=>!n.repos.length);
+    if(other.length)el(listing,"h3","No repository assigned");
+    for(const [k,n] of other)item(listing,k,n.label,n.kind);
+  }else if(mode==="Catalog"){
+    for(const kind of new Set(entries.map(([,n])=>n.kind))){
+      el(listing,"h3",kind,"caps");
+      for(const [k,n] of entries)if(n.kind===kind)item(listing,k,n.label,owner(n));
+    }
+  }else if(mode==="Fields"){
+    choose(fields,fieldNo,"Field",i=>move(edges.find(e=>e.fields.includes(fields[i])).id,mode,pathNo,i));
+    el(context,"p","Handoffs tagged with this field. A match alone does not establish a continuous path.");
+    for(const e of edges)if(e.fields.includes(fields[fieldNo]))item(listing,e.id,e.verb,label(e.from)+" → "+label(e.to));
+  }else for(const q of questions)item(listing,q.target,q.ask,label(q.target));
+}
+function connections(ids){
+  for(const [heading,test] of [
+    ["Incoming",e=>!ids.has(e.from)&&ids.has(e.to)],
+    ["Inside",e=>ids.has(e.from)&&ids.has(e.to)],
+    ["Outgoing",e=>ids.has(e.from)&&!ids.has(e.to)]]){
+    const related=edges.filter(test);
+    if(!related.length)continue;
+    el(detail,"h3",heading);
+    for(const e of related)item(detail,e.id,e.verb,label(e.from)+" → "+label(e.to)+" · "+types[e.status]);
+  }
+}
+function describe(){
+  detail.replaceChildren();
+  const isNode=known(nodes,focus),isRepo=known(repos,focus);
+  const r=isNode?nodes[focus]:isRepo?repos[focus]:paths[focus];
+  const crumb=el(detail,"div",null,"crumb");
+  btn(crumb,"System",()=>move(data.start,modes[0],0,0,"detail"));
+  if(isNode){
+    for(const k of r.repos){el(crumb,"span","/");link(crumb,k)}
+    const ancestors=[];
+    for(let k=r.parent;k;k=nodes[k].parent)ancestors.unshift(k);
+    for(const k of ancestors){el(crumb,"span","/");link(crumb,k)}
+  }
+  el(crumb,"span","/");el(crumb,"span",label(focus));
+  const row=el(detail,"div",null,"row");
+  el(row,"span",isRepo?"Repository":r.kind||"Handoff","caps");badge(row,r.status);
+  el(detail,"h2",label(focus));
+  if(!isNode&&!isRepo){
+    const route=el(detail,"div",null,"row");
+    link(route,r.from);el(route,"span","→");link(route,r.to);el(detail,"br");
+  }
+  el(detail,"p",r.summary||r.detail,"lead");
+  if(isRepo)el(detail,"small",r.revision||"Revision unknown");
+  refs(detail,r);
+  for(const q of questions)if(q.target===focus)question(detail,q,false);
+  if(r.fields?.length){
+    el(detail,"h3","Fields and keys");
+    const tags=el(detail,"div",null,"row");
+    for(const name of r.fields)btn(tags,name,()=>move(focus,"Fields",pathNo,fields.indexOf(name)),"tag");
+  }
+  const inside=entries.filter(([,n])=>isRepo?n.repos.includes(focus):n.parent===focus);
+  if(inside.length){
+    el(detail,"h3",isRepo?"In this repository":"Explore inside");
+    for(const [k,n] of inside)item(detail,k,n.label,n.kind+" · "+types[n.status]);
+  }
+  if(r.facts?.length){
+    el(detail,"h3","How it works");
+    for(const fact of r.facts){
+      const block=el(detail,"div",null,"fact"),head=el(block,"div",null,"row");
+      el(head,"strong",fact.label);badge(head,fact.status);el(block,"p",fact.text);refs(block,fact);
+    }
+  }
+  const journeysHere=journeys.map((j,i)=>[j,i]).filter(([j])=>onPath(j,focus));
+  if(journeysHere.length){
+    el(detail,"h3","Follow this step");
+    for(const [j,i] of journeysHere)item(detail,mode==="Journey"&&pathNo===i?focus:null,j.label,j.summary,()=>move(focus,"Journey",i,fieldNo,"detail"));
+  }
+  if(isNode||isRepo){
+    const ids=new Set(isRepo?inside.map(([id])=>id):[focus]);
+    if(isNode)for(const [k,n] of entries){
+      for(let ancestor=n.parent;ancestor;ancestor=nodes[ancestor].parent){
+        if(ancestor===focus)ids.add(k);
+      }
+    }
+    connections(ids);
+    const related=new Set(edges.filter(e=>ids.has(e.from)||ids.has(e.to)).map(e=>e.id));
+    const gaps=questions.filter(q=>q.target!==focus&&(ids.has(q.target)||related.has(q.target)));
+    if(gaps.length)el(detail,"h3","Related questions");
+    for(const q of gaps)question(detail,q,true);
+  }
+}
+function render(){
+  const [m,j,f,z,id]=location.hash.slice(1).split("/");
+  mode=modes.includes(m)?m:modes[0];
+  pathNo=Number.isInteger(+j)&&journeys[+j]?+j:0;
+  fieldNo=Number.isInteger(+f)&&fields[+f]?+f:0;
+  zoom=z==="overview"?"overview":"detail";
+  focus=[nodes,repos,paths].some(o=>known(o,id))&&id?id:data.start;
+  $("nav").replaceChildren();
+  for(const name of modes){
+    btn($("nav"),name,()=>{
+      let target=focus;
+      if(name==="Fields"&&!edges.some(e=>e.id===target&&e.fields.includes(fields[fieldNo])))target=edges.find(e=>e.fields.includes(fields[fieldNo])).id;
+      if(name==="Questions"&&!questions.some(q=>q.target===target))target=questions[0].target;
+      if(name==="Repositories"&&!known(repos,target))target=nodes[target]?.repos[0]||Object.keys(repos)[0]||focus;
+      if(name==="Journey"&&!journeys[pathNo].steps.some(k=>[k,paths[k].from,paths[k].to].includes(target)))target=paths[journeys[pathNo].steps[0]].from;
+      move(target,name);
+    },"",mode===name);
+  }
+  drawList();describe();
+  const active=listing.querySelector('[aria-pressed="true"]');
+  const rail=matchMedia("(max-width:760px)").matches?listing:listing.parentElement;
+  if(active){
+    const a=active.getBoundingClientRect(), b=rail.getBoundingClientRect();
+    if(a.top<b.top||a.bottom>b.bottom)rail.scrollTop+=a.top-b.top-rail.clientHeight/3;
+  }else rail.scrollTop=0;
+}
+document.title=data.title;
+for(const k of ["scope","title","question"])$(k).textContent=data[k];
+$("foot").textContent=data.scope;
+window.addEventListener("hashchange",()=>{
+  const previous=focus,previousMode=mode;
+  render();
+  if(!matchMedia("(max-width:760px)").matches)window.scrollTo(0,0);
+  else if(previousMode===mode&&previous!==focus)detail.scrollIntoView({block:"start"});
+  else $("nav").scrollIntoView({block:"start"});
+});
+render();
+</script>
+</html>
