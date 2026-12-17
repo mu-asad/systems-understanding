@@ -2,7 +2,9 @@
 
 Use a coding assistant to turn existing repositories into a guide a developer can navigate. Start with the whole system, inspect a repository, follow a business operation or trace a field back to its source. Keep unresolved questions attached to the exact step where evidence ends.
 
-**[Start with the workflow](WORKFLOW.md)** · [Coordinator skill](skills/build-system-guide/SKILL.md) · [Map format](FORMAT.md)
+**[Getting started](GETTING_STARTED.md)** · [Workflow](WORKFLOW.md) · [Coordinator skill](skills/build-system-guide/SKILL.md) · [Map format](FORMAT.md)
+
+First time here? [Set up your workspace and copy the starter prompt](GETTING_STARTED.md) to generate a guide for one or more repositories.
 
 ## Run a study
 
